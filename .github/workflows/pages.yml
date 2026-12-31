@@ -1,8 +1,10 @@
 name: Deploy frontend to GitHub Pages
 
+# GitHub Pages는 Public 저장소(또는 유료 플랜)에서만 쓸 수 있다.
+# Public으로 바꾼 뒤 아래 push 줄의 주석을 풀면 올릴 때마다 자동 배포된다.
 on:
-  push:
-    branches: [main]
+  # push:
+  #   branches: [main]
   workflow_dispatch:
 
 permissions:
