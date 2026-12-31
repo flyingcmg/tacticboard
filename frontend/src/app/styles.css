@@ -1,0 +1,97 @@
+:root {
+  --night: #14263a; --surface: #1e3550; --chalk: #eef5ee; --muted: #a9bdd0; --bib: #ff7a2f;
+  color-scheme: dark;
+  font-family: Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body, #root { height: 100%; overflow: hidden; }
+body { background: var(--night); color: var(--chalk); }
+h1 { font-size: 1.1rem; } h2 { font-size: 1rem; }
+p, .status { color: var(--muted); line-height: 1.6; font-size: .9rem; }
+
+.board-layout {
+  height: 100%; display: grid;
+  grid-template: 'top top top' auto 'tools canvas panel' minmax(0, 1fr) 'tools time panel' auto / 80px minmax(0, 1fr) 280px;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.topbar { grid-area: top; display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--surface); }
+.status { margin-right: auto; }
+.toolbar { grid-area: tools; display: flex; flex-direction: column; gap: 4px; padding: 8px; overflow: auto; background: var(--surface); }
+.canvas-area { grid-area: canvas; min-width: 0; min-height: 0; position: relative; }
+.stage-box { width: 100%; height: 100%; overflow: hidden; touch-action: none; }
+.timeline { grid-area: time; display: flex; flex-direction: column; gap: 6px; padding: 8px 16px; min-width: 0; }
+.panel { grid-area: panel; padding: 16px; background: var(--surface); overflow: auto; }
+.panel header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+.btn { min-width: 48px; min-height: 48px; padding: 4px 10px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; border: 0; border-radius: 10px;
+  background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.btn:hover:not(:disabled) { background: #ffffff14; }
+.btn.is-active { background: var(--bib); color: var(--night); }
+.btn:focus-visible { outline: 3px solid var(--bib); outline-offset: 2px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.board-layout .panel-toggle, .board-layout .panel-close { display: none; }
+
+/* 태블릿 */
+@media (max-width: 1023px) {
+  .board-layout { grid-template: 'top top' auto 'tools canvas' minmax(0, 1fr) 'tools time' auto / 72px minmax(0, 1fr); }
+  .board-layout .panel-toggle, .board-layout .panel-close { display: flex; }
+  .panel { position: fixed; inset: 0 0 0 auto; width: 300px; display: none; z-index: 10; }
+  .panel.is-open { display: block; }
+}
+/* 모바일 */
+@media (max-width: 639px) {
+  .board-layout { grid-template: 'top' auto 'canvas' minmax(0, 1fr) 'time' auto 'tools' auto / minmax(0, 1fr); }
+  .toolbar { flex-direction: row; justify-content: space-between; }
+  .panel { inset: auto 0 0 0; width: auto; max-height: 50%; border-radius: 16px 16px 0 0; }
+}
+
+/* 속성 패널 */
+.inspector { display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; color: var(--muted); }
+.field input { min-height: 44px; padding: 0 12px; border: 1px solid #ffffff33; border-radius: 8px; background: var(--night); color: var(--chalk); font: inherit; }
+.field input:focus-visible { outline: 3px solid var(--bib); outline-offset: 1px; }
+.seg { display: flex; gap: 6px; }
+.seg .btn { flex: 1; flex-direction: row; background: var(--night); }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #ffffff55; cursor: pointer; }
+.swatch.is-active { border: 3px solid var(--chalk); box-shadow: 0 0 0 2px var(--bib); }
+.swatch:focus-visible { outline: 3px solid var(--bib); outline-offset: 2px; }
+.btn.danger { background: #8f2d38; flex-direction: row; }
+.btn.danger:hover:not(:disabled) { background: #a8353f; }
+
+/* 인원 초과 안내 */
+.limit-notice { position: absolute; top: 8px; left: 8px; max-width: calc(100% - 16px); padding: 6px 12px;
+  border-radius: 8px; background: #ffd23f; color: #14263a; pointer-events: none; }
+.limit-notice p { color: inherit; font-weight: 600; }
+
+/* 상단 바: 버튼이 많아 좁은 화면에서는 가로로 스크롤 */
+.topbar { overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
+.topbar .btn { flex-direction: row; min-height: 40px; flex-shrink: 0; }
+.topbar h1 { flex-shrink: 0; }
+@media (max-width: 639px) { .topbar .status { display: none; } .topbar h1 { margin-right: auto; } }
+
+/* 타임라인 */
+.timeline-controls { display: flex; gap: 8px; align-items: center; overflow-x: auto; scrollbar-width: thin; }
+.timeline-controls .btn { flex-direction: row; min-height: 40px; flex-shrink: 0; }
+.timeline-controls input[type=range] { flex: 1 1 120px; min-width: 100px; }
+.timeline-controls select { min-height: 40px; padding: 0 8px; border-radius: 8px; border: 1px solid #ffffff33; background: var(--night); color: var(--chalk); font: inherit; }
+.time-label { flex-shrink: 0; font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; }
+.clip-list { max-height: 26vh; overflow: auto; }
+.clip-rows { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.clip-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; align-items: center; }
+.clip-label { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clip-track { position: relative; height: 26px; background: #ffffff10; border-radius: 6px; }
+.clip-bar { position: absolute; top: 3px; height: 20px; min-width: 6px; border-radius: 5px; cursor: grab; touch-action: none; opacity: .85; }
+.clip-bar.is-active { opacity: 1; outline: 2px solid var(--bib); }
+.clip-bar:focus-visible { outline: 3px solid var(--bib); }
+.playhead-area { position: absolute; top: 0; bottom: 0; left: 92px; right: 0; pointer-events: none; }
+.playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--bib); }
+.play-notice { left: auto; right: 8px; }
+
+/* 확인 창 */
+.dialog-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: #000a; }
+.dialog { width: min(360px, 100%); display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 14px; background: var(--surface); white-space: normal; }
+.dialog p { color: var(--chalk); }
+.dialog .seg { justify-content: flex-end; }
+.dialog .seg .btn { flex: 0 0 auto; min-width: 88px; }
